@@ -1,0 +1,8 @@
+# NOTES
+1. Broke: `min_years` read the LAST number ("0-2 yrs" -> 2, "1-3 years" -> 3), so real freshers were dropped. City aliases and `dedupe` compared exact case, so "bangalore"/"Bangalore"/"PUNE" and "DATA ANALYST" were treated as different.
+2. Changed: `min_years` takes the first number; `normalize_city` lowercases before the alias lookup; `dedupe` keys on lowercased company + title + normalised city (url is ignored, so utm params can't leak duplicates through). Tests untouched, all pass.
+3. Added (backend track): `search()` in `jobfeed/feed.py` (city via alias, case-insensitive title match, newest first) and `server.py`, a stdlib `GET /jobs?city=Pune&q=analyst` (`&all=1` includes non-fresher). My own tests are in `tests/test_search.py`. Also built the frontend: `index.html` (static, mobile-first, city filter + search) re-implements the same cleaning rules in JS and gives the same counts (164 total, 26 in Pune).
+4. Threw away: unused `urlsplit` import; no framework, to keep zero dependencies.
+5. Result: 325 posts -> 231 after dedupe -> 164 fresher posts.
+6. Not done: not deployed and not pushed to GitHub (no access from my environment); I did both tracks although only one was required. The frontend duplicates the cleaning logic in JS, so the two can drift apart.
+7. Known data issue, left as is: 28 duplicate groups disagree on experience (e.g. one copy "Internship", another "5+ years"). First-seen wins, so some fresher copies are dropped. Titles like "Senior Software Engineer" with "Fresher" also pass; I trust the experience field.

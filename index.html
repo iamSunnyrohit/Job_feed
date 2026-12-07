@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3a2e">
+<title>Fresher Jobs | Pehla Kadam</title>
+<style>
+  :root {
+    --bg: #f6f3ec; --card: #fffdf8; --ink: #1c2420; --muted: #5f6b64;
+    --line: #e3ddd0; --brand: #1f3a2e; --accent: #d9622b; --chip: #ebe6d8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #131a16; --card: #1b241f; --ink: #eef0ea; --muted: #9aa69e;
+            --line: #2b3830; --brand: #8fd3a8; --accent: #f08a54; --chip: #26332b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background: var(--brand); color: #fff; padding: 20px 16px 18px; }
+  @media (prefers-color-scheme: dark) { header { color: #0e1511; } }
+  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: .92rem; }
+  main { max-width: 720px; margin: 0 auto; padding: 0 16px 40px; }
+  .controls { position: sticky; top: 0; z-index: 2; background: var(--bg);
+              padding: 12px 0; display: grid; gap: 8px; border-bottom: 1px solid var(--line); }
+  @media (min-width: 560px) { .controls { grid-template-columns: 200px 1fr; } }
+  select, input { width: 100%; font: inherit; color: var(--ink); background: var(--card);
+                  border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px; min-height: 44px; }
+  select:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .count { margin: 14px 0 8px; color: var(--muted); font-size: .9rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  li a { display: block; text-decoration: none; color: inherit; background: var(--card);
+         border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  li a:hover, li a:focus-visible { border-color: var(--accent); outline: none; }
+  .title { font-weight: 650; font-size: 1.02rem; }
+  .company { color: var(--muted); margin-top: 2px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { background: var(--chip); border-radius: 999px; padding: 3px 10px; font-size: .8rem; }
+  .chip.exp { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+  .state { text-align: center; color: var(--muted); padding: 40px 8px; }
+  footer { max-width: 720px; margin: 0 auto; padding: 0 16px 32px; color: var(--muted); font-size: .8rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fresher jobs</h1>
+  <p>Posts that accept 0 to 1 years of experience, newest first.</p>
+</header>
+<main>
+  <div class="controls">
+    <select id="city" aria-label="Filter by city"></select>
+    <input id="q" type="search" placeholder="Search roles, e.g. analyst" aria-label="Search roles" autocomplete="off">
+  </div>
+  <p class="count" id="count" aria-live="polite">Loading…</p>
+  <ul id="list"></ul>
+  <p class="state" id="state" hidden></p>
+</main>
+<footer>
+  Built for the Pehla Kadam engineering task: full-time, in person at the Baner, Pune office.
+  Pehla Kadam is a fictional company and all data on this page is made up.
+</footer>
+
+<script>
+// Same cleaning rules as jobfeed/feed.py
+const ALIASES = { "bangalore": "Bengaluru", "gurgaon": "Gurugram", "delhi": "New Delhi", "navi mumbai": "Mumbai" };
+const squash = s => s.trim().replace(/\s+/g, " ");
+const titleCase = s => s.toLowerCase().replace(/(^|[^a-z])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+const normalizeCity = c => { const s = squash(c); return ALIASES[s.toLowerCase()] || titleCase(s); };
+
+function minYears(exp) {
+  const e = exp.toLowerCase();
+  if (e.includes("fresher") || e.includes("intern")) return 0;
+  const m = e.match(/\d+/);
+  return m ? parseInt(m[0], 10) : null;
+}
+const isFresher = j => { const y = minYears(j.experience); return y !== null && y <= 1; };
+
+function dedupe(jobs) {
+  const seen = new Set(), out = [];
+  for (const j of jobs) {
+    const k = [j.company, j.title, normalizeCity(j.city)].map(x => squash(x).toLowerCase()).join("|");
+    if (!seen.has(k)) { seen.add(k); out.push(j); }
+  }
+  return out;
+}
+const fresherFeed = jobs => dedupe(jobs).filter(isFresher)
+  .map(j => ({ ...j, city: normalizeCity(j.city) }))
+  .sort((a, b) => b.posted_on.localeCompare(a.posted_on));
+
+const $ = id => document.getElementById(id);
+let feed = [];
+
+function fmtDate(iso) {
+  const d = new Date(iso + "T00:00:00");
+  return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+
+function render() {
+  const city = $("city").value, q = $("q").value.trim().toLowerCase();
+  const rows = feed.filter(j => (!city || j.city === city) && (!q || j.title.toLowerCase().includes(q)));
+  $("count").textContent = rows.length + (rows.length === 1 ? " job" : " jobs");
+  const list = $("list"); list.replaceChildren();
+  for (const j of rows) {
+    const li = document.createElement("li"), a = document.createElement("a");
+    a.href = j.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    const add = (cls, text, parent = a) => { const el = document.createElement("div"); el.className = cls; el.textContent = text; parent.append(el); return el; };
+    add("title", j.title); add("company", j.company);
+    const meta = add("meta", "");
+    for (const [cls, text] of [["chip", j.city], ["chip exp", j.experience], ["chip", "Posted " + fmtDate(j.posted_on)]]) {
+      const s = document.createElement("span"); s.className = cls; s.textContent = text; meta.append(s);
+    }
+    li.append(a); list.append(li);
+  }
+  $("state").hidden = rows.length > 0;
+  if (!rows.length) $("state").textContent = "No jobs match. Try another city or a shorter search.";
+}
+
+fetch("data/jobs.json")
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(jobs => {
+    feed = fresherFeed(jobs);
+    const counts = {};
+    feed.forEach(j => counts[j.city] = (counts[j.city] || 0) + 1);
+    const sel = $("city");
+    sel.append(new Option("All cities (" + feed.length + ")", ""));
+    Object.keys(counts).sort().forEach(c => sel.append(new Option(c + " (" + counts[c] + ")", c)));
+    sel.addEventListener("change", render);
+    $("q").addEventListener("input", render);
+    render();
+  })
+  .catch(() => {
+    $("count").textContent = "";
+    $("state").hidden = false;
+    $("state").textContent = "Could not load data/jobs.json. Serve this folder over http (python -m http.server) instead of opening the file directly.";
+  });
+</script>
+</body>
+</html>
