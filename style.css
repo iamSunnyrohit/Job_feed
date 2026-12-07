@@ -1,0 +1,95 @@
+:root {
+    --bg: #f6f3ec;
+    --card: #fffdf8; 
+    --ink: #1c2420; 
+    --muted: #5f6b64;
+    --line: #e3ddd0; 
+    --brand: #1f3a2e; 
+    --accent: #d9622b; 
+    --chip: #ebe6d8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #131a16;
+            --card: #1b241f; 
+            --ink: #eef0ea; 
+            --muted: #9aa69e;
+            --line: #2b3830; 
+            --brand: #8fd3a8; 
+            --accent: #f08a54; 
+            --chip: #26332b; 
+        }
+  }
+  * { box-sizing: border-box; }
+  body { 
+      padding: 0;
+      margin: 0; 
+      background: var(--bg); 
+      color: var(--ink);
+      font: 16px/1.45 system-ui, 
+                      -apple-system, 
+                      "Segoe UI", 
+                      Roboto, 
+                      sans-serif; }
+  
+  header { 
+    background: var(--brand); 
+    color: #fff; 
+    padding: 16px;
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+   }
+  @media (prefers-color-scheme: dark) { header { color: #0e1511; } }
+  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: .92rem; }
+  .logo { border-radius: 30%; object-fit: fill; flex: none; }
+  
+  main { max-width: 720px; margin: 0 auto; padding: 0 16px 40px; }
+  .controls { position: sticky; top: 0; z-index: 2; background: var(--bg);
+              padding: 12px 0; display: grid; grid-template-columns: auto 1fr; gap: 8px;
+              border-bottom: 1px solid var(--line); }
+  input, .city-btn { font: inherit; color: var(--ink); background: var(--card);
+                     border: 1px solid var(--line); border-radius: 10px; min-height: 44px; }
+  input { width: 100%; min-width: 0; padding: 12px; }
+  input:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  
+  .city-btn { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; cursor: pointer;
+              max-width: 132px; font-size: .92rem; }
+  .city-btn #cityLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .city-btn.filtered { border-color: var(--accent); }
+  .caret { color: var(--muted); font-size: .8rem; }
+  
+  /* Side drawer with the full city list */
+  .overlay { position: fixed; inset: 0; z-index: 19; background: rgba(0, 0, 0, .45);
+             opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; top: 0; left: 0; bottom: 0; z-index: 20; width: min(300px, 85vw);
+            background: var(--card); border-right: 1px solid var(--line); padding: 16px;
+            overflow-y: auto; transform: translateX(-100%); visibility: hidden;
+            transition: transform .25s, visibility 0s .25s; }
+  .drawer.open { transform: none; visibility: visible; transition: transform .25s; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .drawer-head h2 { margin: 0; font-size: 1.1rem; }
+  .close-btn { width: 44px; height: 44px; font-size: 1.6rem; line-height: 1; cursor: pointer;
+               color: var(--ink); background: transparent; border: 0; border-radius: 10px; }
+  .city-list { gap: 6px; }
+  .city-item { display: flex; justify-content: space-between; align-items: center; width: 100%;
+               min-height: 48px; padding: 0 14px; font: inherit; color: var(--ink); cursor: pointer;
+               background: var(--bg); border: 1px solid var(--line); border-radius: 10px; text-align: left; }
+  .city-item:hover { border-color: var(--accent); }
+  .city-item[aria-pressed="true"] { border-color: var(--accent); font-weight: 650; }
+  .city-item .n { color: var(--muted); font-size: .85rem; }
+  
+  .count { margin: 14px 0 8px; color: var(--muted); font-size: .9rem; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  li a { display: block; text-decoration: none; color: inherit; background: var(--card);
+         border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  li a:hover, li a:focus-visible { border-color: var(--accent); outline: none; }
+  .title { font-weight: 650; font-size: 1.02rem; }
+  .company { color: var(--muted); margin-top: 2px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { background: var(--chip); border-radius: 999px; padding: 3px 10px; font-size: .8rem; }
+  .chip.exp { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+  .state { text-align: center; color: var(--muted); padding: 40px 8px; }
+  
+  footer { max-width: 720px; margin: 0 auto; padding: 0 16px 32px; color: var(--muted); font-size: .8rem; }
